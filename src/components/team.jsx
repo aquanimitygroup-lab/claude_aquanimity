@@ -296,6 +296,14 @@ function Team({ palette, onOpen }) {
           "education": "Ph.D. | MIT"
         },
         {
+          "name": "Dorian Liepmann, PhD",
+          "title": "Senior Scientific Advisor\n\nProfessor of Bioengineering, UC Berkeley",
+          "img": "images/lipman.png",
+          "linkedin": "https://linkedin.com",
+          "bio": "Authority on <strong>bio-MEMS</strong> and <strong>micromachines related to fluid mechanics</strong>",
+          "detailedBio": "Dorian Liepmann is a <strong>Professor of Bioengineering at UC Berkeley</strong>. He joined the Mechanical Engineering faculty in 1992 and moved to the newly created Department of Bioengineering in 1998. He was the <strong>department's second Chair from 2004 to 2009</strong> and now serves as <strong>Vice Chair for the professional master's programs in bioengineering</strong>. He is an authority on <strong>bio-MEMS and on micromachines related to fluid mechanics</strong>. His research develops new approaches to health care, including MEMS-based biosensors and drug delivery systems, and covers microfluid dynamics, hemodynamics, and cardiac and arterial flows. He also teaches courses on bioMEMS and bionanotechnology, biological transport phenomena, and ethics in science and engineering."
+        },
+        {
           "name": "Md. Anwar Hossain, PhD ",
           "title": "Senior Scientific Advisor\n\nProfessor, Dept. of Microbiology, University of Dhaka ",
           "img": "images/anwar.jpg",
@@ -303,6 +311,15 @@ function Team({ palette, onOpen }) {
           "bio": "Multiple award-winning molecular geneticist and former <strong>Vice Chancellor of JUST</strong>, advising on the <strong>FMDV vaccine project</strong>.",
           "detailedBio": "Md. Anwar Hossain is a distinguished Bangladeshi scientist specializing in <strong>molecular microbial genetics, genomics, bioinformatics, and vaccine development</strong>. A <strong>former Professor at the University of Dhaka and Vice Chancellor of Jashore University of Science and Technology (JUST)</strong>, he earned his PhD from the University of Tokyo and conducted research in Japan and the USA. His research spans <strong>Foot-and-Mouth Disease (FMD) vaccine development</strong>, antimicrobial resistance, microbiomes, bioremediation, and infectious diseases. He led research culminating in the development of an effective trivalent <strong>FMD vaccine</strong> and has secured substantial national and international research funding. His distinctions include the <strong>BAS National Professor Dr. M. Innas Ali Memorial Gold Medal and the UGC Best Researcher Award</strong>.\n\nAt Aquanimity, he is advising on the FMDV vaccine development, from formulation and clinical testing to commercialization.",
           "education": "PhD in Microbiology | University of Tokyo"
+        },
+        {
+          "name": "Mohammad R. K. Mofrad, PhD",
+          "title": "Senior Scientific Advisor\n\nProfessor of Bioengineering & Mechanical Engineering, UC Berkeley",
+          "img": "images/mofrad.png",
+          "linkedin": "https://linkedin.com",
+          "bio": "Pioneer of <strong>ProtVec</strong>, working across <strong>biomechanics, mechanobiology, AI and computational biology</strong>",
+          "detailedBio": "Mohammad R. K. Mofrad is a <strong>Professor of Bioengineering and Mechanical Engineering at UC Berkeley</strong>. He leads a multidisciplinary research program that spans <strong>biomechanics, mechanobiology, artificial intelligence and computational biology</strong>. His lab studies how physical forces shape biological structure and function at the molecular, cellular and multicellular scales. The work covers focal adhesions, the cytoskeleton–nucleus linkage, nuclear pore complexes, bacterial mechanotransduction and microbiome systems. He pioneered <strong>ProtVec</strong>, an influential deep-learning embedding framework for proteomics and metagenomics.\n\nAt the Biohub, he advises on AI-driven and computational research. He guides work on protein function prediction, digital diagnostics, drug discovery and patient-specific modeling, combining machine learning with physics-based multiscale models to move innovations toward clinical and real-world impact.",
+          
         },
         {
           "name": "Ayesha Banu, PhD",
