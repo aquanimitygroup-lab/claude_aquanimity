@@ -240,16 +240,8 @@ function Team({ palette, onOpen }) {
     };
   }, [activeCategory]);
   
+  // Team data lives in this file (the list below is what the site shows)
   let teamData = {};
-  try {
-    const dataElement = document.getElementById('aquanimity-data');
-    if (dataElement && dataElement.textContent) {
-      const data = JSON.parse(dataElement.textContent);
-      teamData = data.team || {};
-    }
-  } catch (error) {
-    console.error("Failed to load team data:", error);
-  }
 
   if (Object.keys(teamData).length === 0) {
     teamData = {
@@ -657,14 +649,7 @@ function Team({ palette, onOpen }) {
         }
         .team-marquee-track {
           display: flex;
-          animation: marqueeScroll var(--marquee-speed, 60s) linear infinite;
           will-change: transform;
-        }
-        .team-marquee-container:hover .team-marquee-track {
-          animation-play-state: paused;
-        }
-        .team-marquee-track.marquee-paused {
-          animation-play-state: paused !important;
         }
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(30px); }
@@ -676,6 +661,73 @@ function Team({ palette, onOpen }) {
   }, []);
 
   const duplicatedMembers = useMemo(() => [...members, ...members], [members]);
+
+  // Auto-scrolling marquee that can also be dragged left/right with the mouse
+  const marqueeOffsetRef = useRef(0);
+  const marqueePausedRef = useRef(false);
+  const marqueeDragRef = useRef({ active: false, startX: 0, startOffset: 0, moved: false });
+
+  useEffect(() => {
+    if (!isAllMembers) return;
+    const track = marqueeRef.current;
+    if (!track) return;
+    const durationSec = Math.max(20, members.length * 3);
+    let rafId;
+    let last = performance.now();
+    const step = (now) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      const half = track.scrollWidth / 2;
+      if (half > 0) {
+        if (!marqueePausedRef.current && !marqueeDragRef.current.active) {
+          marqueeOffsetRef.current += (half / durationSec) * dt;
+        }
+        marqueeOffsetRef.current = ((marqueeOffsetRef.current % half) + half) % half;
+        track.style.transform = `translate3d(${-marqueeOffsetRef.current}px, 0, 0)`;
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(rafId);
+      track.style.transform = '';
+    };
+  }, [isAllMembers, members.length]);
+
+  const handleMarqueePointerDown = (e) => {
+    if (e.button !== 0) return;
+    const drag = marqueeDragRef.current;
+    drag.active = true;
+    drag.startX = e.clientX;
+    drag.startOffset = marqueeOffsetRef.current;
+    drag.moved = false;
+    const container = e.currentTarget;
+    container.style.cursor = 'grabbing';
+    const onMove = (ev) => {
+      const dx = ev.clientX - drag.startX;
+      if (Math.abs(dx) > 5) drag.moved = true;
+      if (drag.moved) marqueeOffsetRef.current = drag.startOffset - dx;
+    };
+    const onUp = () => {
+      drag.active = false;
+      container.style.cursor = 'grab';
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  // A drag should not count as a click on a member card
+  const handleMarqueeClickCapture = (e) => {
+    if (marqueeDragRef.current.moved) {
+      e.stopPropagation();
+      e.preventDefault();
+      marqueeDragRef.current.moved = false;
+    }
+  };
 
   const handleMemberClick = (member) => {
     if (selectedMember === member) {
@@ -705,15 +757,6 @@ function Team({ palette, onOpen }) {
       className={isAllMembers ? 'team-member-card marquee-card' : 'team-member-card grid-card'}
       style={{
         cursor: 'pointer',
-        transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-8px)';
-        e.currentTarget.style.boxShadow = '0 12px 24px rgba(0,0,0,0.1)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = 'none';
       }}
     >
       <div className="team-member-photo">
@@ -832,19 +875,22 @@ function Team({ palette, onOpen }) {
       {/* DESKTOP: marquee or grid */}
       <div className="desktop-members-view">
         {isAllMembers ? (
-          <div 
+          <div
+            key="marquee-view"
             className="reveal team-marquee-container"
-            style={{ overflow: 'hidden', position: 'relative', width: '100%', marginTop: '20px' }}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
+            style={{ overflow: 'hidden', position: 'relative', width: '100%', marginTop: '20px', cursor: 'grab', userSelect: 'none', touchAction: 'pan-y' }}
+            onMouseEnter={() => { marqueePausedRef.current = true; setIsPaused(true); }}
+            onMouseLeave={() => { marqueePausedRef.current = false; setIsPaused(false); }}
+            onPointerDown={handleMarqueePointerDown}
+            onClickCapture={handleMarqueeClickCapture}
+            onDragStart={(e) => e.preventDefault()}
           >
             <div
               ref={marqueeRef}
               className={`team-marquee-track ${isPaused ? 'marquee-paused' : ''}`}
               style={{
                 display: 'flex',
-                width: 'max-content',
-                '--marquee-speed': `${Math.max(20, members.length * 3)}s`
+                width: 'max-content'
               }}
             >
               {duplicatedMembers.map((member, idx) => (
@@ -856,7 +902,7 @@ function Team({ palette, onOpen }) {
             <div style={{ position: 'absolute', top: 0, right: 0, width: '80px', height: '100%', background: 'linear-gradient(to left, var(--paper), transparent)', pointerEvents: 'none', zIndex: 2 }} />
           </div>
         ) : (
-          <div className="reveal team-grid-wrap">
+          <div key="grid-view" className="reveal team-grid-wrap">
             <div className="team-grid">
               {members.map((member, idx) => (
                 <MemberCard key={idx} member={member} idx={idx} />
@@ -990,6 +1036,17 @@ function Team({ palette, onOpen }) {
 
         .grid-card {
           width: 100%;
+        }
+
+        .team-member-card {
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        @media (hover: hover) {
+          .team-member-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+          }
         }
 
         .team-member-photo {

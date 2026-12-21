@@ -48,14 +48,8 @@ function Platform({ palette, onOpen }) {
   const typingText = "Four Phases, One Platform";
   const { displayText, isTyping } = useTypingAnimation(typingText, 80, typingRef);
 
+  // Phase data lives in this file (the list below is what the site shows)
   let phases = [];
-  try {
-    const dataElement = document.getElementById("aquanimity-data");
-    if (dataElement && dataElement.textContent) {
-      const data = JSON.parse(dataElement.textContent.trim().replace(/^\uFEFF/, ''));
-      phases = Array.isArray(data.phases) ? data.phases : [];
-    }
-  } catch (error) { console.error("Failed to load platform data:", error); }
 
   if (phases.length === 0) {
     phases = [
